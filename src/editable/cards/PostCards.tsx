@@ -2,13 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, Clock3 } from 'lucide-react'
 import type { SitePost } from '@/lib/site-connector'
 import type { TaskKey } from '@/lib/site-config'
-import { editableDesignContract as dc, editablePalette as pal } from '@/editable/layouts/design-contract'
 
-// The posting API repeats the same asset across `media[]`, `content.images[]`,
-// `content.image`, `content.featuredImage` and `content.logo`. Any surface that
-// collects several of those fields must de-duplicate, otherwise one picture is
-// rendered as a gallery of identical copies (profile logos shown five times,
-// image posts shown four times).
 export function dedupeUrls(urls: Array<string | null | undefined>): string[] {
   return Array.from(
     new Set(
@@ -29,10 +23,6 @@ export function getEditablePostImage(post?: SitePost | null) {
   return mediaUrl || contentImage || logo || '/placeholder.svg?height=900&width=1400'
 }
 
-// Reduce any content payload — rich HTML, entity-encoded HTML, or already-plain text — to
-// a clean plain-text card summary. Card excerpts must never show raw markup regardless of
-// what the content API sends. Two tag-strip passes (before + after entity decode) also catch
-// entity-encoded markup like &lt;p&gt;.
 export function toPlainText(value: unknown): string {
   if (typeof value !== 'string') return ''
   return value
@@ -71,18 +61,20 @@ export function postHref(task: TaskKey, post: SitePost, route = `/${task}`) {
   return `${route}/${post.slug}`
 }
 
-export function EditorialFeatureCard({ post, href, label = 'Featured read' }: { post: SitePost; href: string; label?: string }) {
+export function EditorialFeatureCard({ post, href, label = 'Featured' }: { post: SitePost; href: string; label?: string }) {
   return (
-    <Link href={href} className={`group block min-w-0 overflow-hidden ${dc.surface.dark} ${dc.motion.lift}`}>
-      <div className="relative min-h-[520px] p-6 sm:p-8 lg:min-h-[620px]">
-        <img src={getEditablePostImage(post)} alt={post.title} className="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(24,20,17,0.1),rgba(24,20,17,0.86))]" />
-        <div className="relative z-10 flex h-full min-h-[460px] flex-col justify-end lg:min-h-[560px]">
-          <span className={`${dc.type.eyebrow} ${pal.accentSoftText}`}>{label}</span>
-          <h3 className="mt-5 max-w-3xl text-4xl font-black leading-[0.95] tracking-[-0.07em] sm:text-5xl lg:text-6xl">{post.title}</h3>
-          <p className="mt-5 max-w-2xl text-sm leading-8 text-white/75 sm:text-base">{getEditableExcerpt(post, 190)}</p>
-          <span className={`mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold ${pal.panelText}`}>
-            Read story <ArrowRight className="h-4 w-4" />
+    <Link href={href} className="group relative block min-w-0 overflow-hidden rounded-2xl border border-[var(--editable-border)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(45,212,191,0.08)]">
+      <div className="relative min-h-[480px] p-6 sm:p-8 lg:min-h-[560px]">
+        <img src={getEditablePostImage(post)} alt={post.title} className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-500 group-hover:scale-105 group-hover:opacity-50" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,13,10,0.2),rgba(8,13,10,0.9))]" />
+        <div className="relative z-10 flex h-full min-h-[420px] flex-col justify-end lg:min-h-[500px]">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--slot4-accent)]/30 bg-[var(--slot4-accent)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--slot4-accent)]">
+            {label}
+          </span>
+          <h3 className="mt-4 max-w-3xl text-3xl font-bold leading-[1.05] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">{post.title}</h3>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/70 sm:text-base">{getEditableExcerpt(post, 180)}</p>
+          <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--slot4-accent)] px-5 py-2.5 text-sm font-bold text-[var(--slot4-on-accent)] transition group-hover:brightness-110">
+            View details <ArrowRight className="h-4 w-4" />
           </span>
         </div>
       </div>
@@ -92,15 +84,17 @@ export function EditorialFeatureCard({ post, href, label = 'Featured read' }: { 
 
 export function RailPostCard({ post, href, index }: { post: SitePost; href: string; index: number }) {
   return (
-    <Link href={href} className={`group ${dc.layout.minRailCard} block overflow-hidden ${dc.surface.card} ${dc.motion.lift}`}>
-      <div className={`${dc.media.frame} ${dc.media.ratio}`}>
+    <Link href={href} className="group block w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)] transition duration-300 hover:-translate-y-1 hover:border-[var(--slot4-accent)]/30 hover:shadow-[0_12px_40px_rgba(45,212,191,0.06)]">
+      <div className="relative aspect-[16/10] overflow-hidden bg-[var(--slot4-media-bg)]">
         <img src={getEditablePostImage(post)} alt={post.title} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        <span className={`absolute left-4 top-4 rounded-full ${pal.darkBg} px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-white`}>No. {String(index + 1).padStart(2, '0')}</span>
+        <span className="absolute left-3 top-3 rounded-full bg-[var(--slot4-accent)]/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--slot4-accent)] backdrop-blur-sm">
+          {String(index + 1).padStart(2, '0')}
+        </span>
       </div>
-      <div className="p-5">
-        <p className={`${dc.type.eyebrow} ${pal.accentText}`}>{getEditableCategory(post)}</p>
-        <h3 className={`mt-3 line-clamp-3 text-2xl font-black leading-tight tracking-[-0.05em] ${pal.panelText}`}>{post.title}</h3>
-        <p className={`mt-3 line-clamp-3 text-sm leading-7 ${pal.softMutedText}`}>{getEditableExcerpt(post, 135)}</p>
+      <div className="p-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--slot4-accent)]">{getEditableCategory(post)}</p>
+        <h3 className="mt-2 line-clamp-2 text-base font-bold leading-snug tracking-[-0.01em] text-[var(--slot4-page-text)] group-hover:text-[var(--slot4-accent)]">{post.title}</h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--slot4-muted-text)]">{getEditableExcerpt(post, 100)}</p>
       </div>
     </Link>
   )
@@ -108,30 +102,28 @@ export function RailPostCard({ post, href, index }: { post: SitePost; href: stri
 
 export function CompactIndexCard({ post, href, index }: { post: SitePost; href: string; index: number }) {
   return (
-    <Link href={href} className={`group block min-w-0 ${dc.surface.soft} p-5 ${dc.motion.lift}`}>
-      <div className="flex items-start gap-4">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${pal.darkBg} text-xs font-black text-white`}>{index + 1}</span>
-        <div className="min-w-0">
-          <p className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] ${pal.accentText}`}><Clock3 className="h-3.5 w-3.5" /> {getEditableCategory(post)}</p>
-          <h3 className={`mt-2 line-clamp-2 text-xl font-black leading-tight tracking-[-0.04em] ${pal.panelText}`}>{post.title}</h3>
-          <p className={`mt-2 line-clamp-2 text-sm leading-6 ${pal.softMutedText}`}>{getEditableExcerpt(post, 105)}</p>
-        </div>
+    <Link href={href} className="group flex items-start gap-4 rounded-2xl border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)] p-4 transition duration-300 hover:border-[var(--slot4-accent)]/30 hover:shadow-[0_8px_28px_rgba(45,212,191,0.06)]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--slot4-accent)]/10 text-sm font-bold text-[var(--slot4-accent)]">{index + 1}</span>
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--slot4-accent)]"><Clock3 className="h-3.5 w-3.5" /> {getEditableCategory(post)}</p>
+        <h3 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug tracking-[-0.01em] text-[var(--slot4-page-text)] group-hover:text-[var(--slot4-accent)]">{post.title}</h3>
+        <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-[var(--slot4-muted-text)]">{getEditableExcerpt(post, 100)}</p>
       </div>
     </Link>
   )
 }
 
-export function ArticleListCard({ post, href, index }: { post: SitePost; href: string; index: number }) {
+export function ArticleListCard({ post, href }: { post: SitePost; href: string; index?: number }) {
   return (
-    <Link href={href} className={`group grid min-w-0 gap-5 overflow-hidden ${dc.surface.card} p-4 ${dc.motion.lift} sm:grid-cols-[220px_minmax(0,1fr)]`}>
-      <div className={`${dc.media.frame} aspect-[16/12] sm:aspect-auto sm:min-h-[190px]`}>
+    <Link href={href} className="group grid min-w-0 gap-5 overflow-hidden rounded-2xl border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)] p-4 transition duration-300 hover:border-[var(--slot4-accent)]/30 hover:shadow-[0_12px_40px_rgba(45,212,191,0.06)] sm:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="relative aspect-[16/12] overflow-hidden rounded-xl bg-[var(--slot4-media-bg)] sm:aspect-auto sm:min-h-[180px]">
         <img src={getEditablePostImage(post)} alt={post.title} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
       </div>
-      <div className="min-w-0 p-2 sm:py-4 sm:pr-5">
-        <p className={`${dc.type.eyebrow} ${pal.accentText}`}>Read {String(index + 1).padStart(2, '0')}</p>
-        <h2 className={`mt-3 line-clamp-3 text-2xl font-black leading-tight tracking-[-0.05em] ${pal.panelText} sm:text-3xl`}>{post.title}</h2>
-        <p className={`mt-4 line-clamp-3 text-sm leading-7 ${pal.softMutedText}`}>{getEditableExcerpt(post, 180)}</p>
-        <span className={`mt-5 inline-flex items-center gap-2 text-sm font-black ${pal.panelText}`}>Open article <ArrowRight className="h-4 w-4" /></span>
+      <div className="min-w-0 py-2 sm:py-3 sm:pr-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--slot4-accent)]">{getEditableCategory(post)}</p>
+        <h2 className="mt-2 line-clamp-2 text-xl font-bold leading-snug tracking-[-0.01em] text-[var(--slot4-page-text)] group-hover:text-[var(--slot4-accent)] sm:text-2xl">{post.title}</h2>
+        <p className="mt-3 line-clamp-2 text-sm leading-7 text-[var(--slot4-muted-text)]">{getEditableExcerpt(post, 160)}</p>
+        <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--slot4-accent)]">View details <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></span>
       </div>
     </Link>
   )
