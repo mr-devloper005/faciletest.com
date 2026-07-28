@@ -92,76 +92,72 @@ export default function CommentsPage() {
 
   return (
     <EditableSiteShell>
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <section className="rounded-[2rem] border border-border bg-card p-6 shadow-sm sm:p-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-                <MessageSquare className="h-4 w-4" /> Local comments
-              </p>
-              <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Comments</h1>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-                Review comments saved in this browser from article pages.
-              </p>
-            </div>
-            <button type="button" className="rounded-full border border-[var(--editable-border)] px-4 py-2 text-sm font-black" onClick={refreshComments}>Refresh comments</button>
-          </div>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value)
-                  setPage(1)
-                }}
-                placeholder="Search comments..."
-                className="h-11 w-full rounded-2xl border border-[var(--editable-border)] bg-white pl-9 pr-3 text-sm outline-none"
-              />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {filtered.length} comment{filtered.length === 1 ? '' : 's'} found
-            </p>
-          </div>
-        </section>
-
-        {visibleComments.length ? (
-          <section className="mt-8 grid gap-4">
-            {visibleComments.map((item) => (
-              <article key={`${item.articleSlug}-${item.id}`} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <p className="font-semibold text-foreground">{item.name}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{formatDate(item.createdAt)}</p>
-                  </div>
-                  {item.articleSlug ? (
-                    <Link href={`/article/${item.articleSlug}`} className="text-sm text-primary underline-offset-4 hover:underline">
-                      Open article
-                    </Link>
-                  ) : null}
+      <main className="min-h-screen bg-[#080d0a] text-[#e2e8e4]">
+        <section className="mx-auto max-w-[var(--editable-container)] px-6 py-14 sm:py-20 lg:px-8">
+          <div className="rounded-2xl border border-[rgba(45,212,191,0.08)] bg-[#111a13] p-6 shadow-[0_16px_48px_rgba(0,0,0,0.2)] sm:p-8">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.2)] bg-[rgba(45,212,191,0.05)] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#2dd4bf]">
+                  <MessageSquare className="h-3.5 w-3.5" /> Local comments
                 </div>
-                {item.articleTitle ? <p className="mt-4 text-sm font-medium text-foreground">{item.articleTitle}</p> : null}
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.comment}</p>
-              </article>
-            ))}
-          </section>
-        ) : (
-          <section className="mt-8 rounded-2xl border border-dashed border-border bg-card/70 p-8 text-center">
-            <h2 className="text-xl font-semibold text-foreground">No comments yet</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Add a comment on any article page and it will appear here.</p>
-          </section>
-        )}
+                <h1 className="editable-display mt-5 text-4xl font-bold tracking-[-0.02em] sm:text-5xl">Comments</h1>
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-[#8a9b8e]">Review comments saved in this browser from article pages.</p>
+              </div>
+              <button type="button" className="rounded-full border border-[rgba(45,212,191,0.12)] px-5 py-2.5 text-sm font-semibold transition hover:border-[rgba(45,212,191,0.4)]" onClick={refreshComments}>Refresh comments</button>
+            </div>
 
-        {filtered.length > COMMENTS_PER_PAGE ? (
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-            <span>Page {currentPage} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button type="button" className="rounded-full border border-[var(--editable-border)] px-4 py-2 font-black disabled:opacity-40" disabled={currentPage <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button>
-              <button type="button" className="rounded-full border border-[var(--editable-border)] px-4 py-2 font-black disabled:opacity-40" disabled={currentPage >= totalPages} onClick={() => setPage((value) => Math.min(totalPages, value + 1))}>Next</button>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:max-w-md">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2dd4bf]" />
+                <input
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value)
+                    setPage(1)
+                  }}
+                  placeholder="Search comments..."
+                  className="h-11 w-full rounded-xl border border-[rgba(45,212,191,0.12)] bg-[#080d0a] pl-10 pr-4 text-sm text-[#e2e8e4] outline-none transition placeholder:text-[#8a9b8e] focus:border-[#2dd4bf]"
+                />
+              </div>
+              <p className="text-sm text-[#8a9b8e]">{filtered.length} comment{filtered.length === 1 ? '' : 's'} found</p>
             </div>
           </div>
-        ) : null}
+
+          {visibleComments.length ? (
+            <div className="mt-6 grid gap-4">
+              {visibleComments.map((item) => (
+                <article key={`${item.articleSlug}-${item.id}`} className="rounded-2xl border border-[rgba(45,212,191,0.08)] bg-[#111a13] p-5">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-semibold">{item.name}</p>
+                      <p className="mt-1 text-xs text-[#8a9b8e]">{formatDate(item.createdAt)}</p>
+                    </div>
+                    {item.articleSlug ? (
+                      <Link href={`/article/${item.articleSlug}`} className="text-sm font-semibold text-[#2dd4bf] underline-offset-4 hover:underline">Open article</Link>
+                    ) : null}
+                  </div>
+                  {item.articleTitle ? <p className="mt-4 text-sm font-medium">{item.articleTitle}</p> : null}
+                  <p className="mt-3 text-sm leading-7 text-[#8a9b8e]">{item.comment}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-[rgba(45,212,191,0.12)] bg-[#111a13] p-8 text-center">
+              <h2 className="editable-display text-xl font-bold">No comments yet</h2>
+              <p className="mt-2 text-sm text-[#8a9b8e]">Add a comment on any article page and it will appear here.</p>
+            </div>
+          )}
+
+          {filtered.length > COMMENTS_PER_PAGE ? (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(45,212,191,0.08)] bg-[#111a13] p-4 text-sm text-[#8a9b8e]">
+              <span>Page {currentPage} of {totalPages}</span>
+              <div className="flex gap-2">
+                <button type="button" className="rounded-full border border-[rgba(45,212,191,0.12)] px-4 py-2 font-semibold transition hover:border-[rgba(45,212,191,0.4)] disabled:opacity-40" disabled={currentPage <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</button>
+                <button type="button" className="rounded-full border border-[rgba(45,212,191,0.12)] px-4 py-2 font-semibold transition hover:border-[rgba(45,212,191,0.4)] disabled:opacity-40" disabled={currentPage >= totalPages} onClick={() => setPage((value) => Math.min(totalPages, value + 1))}>Next</button>
+              </div>
+            </div>
+          ) : null}
+        </section>
       </main>
     </EditableSiteShell>
   )
